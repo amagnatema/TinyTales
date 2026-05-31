@@ -7,6 +7,7 @@ export const CreateBookForm = () => {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedPhotos, setSelectedPhotos] = useState<File[]>([]);
 
   const onSubmit = async (formData: FormData) => {
     setError(null);
@@ -64,34 +65,39 @@ export const CreateBookForm = () => {
     <form
       onSubmit={async (event) => {
         event.preventDefault();
+        const fileInput = event.currentTarget.elements.namedItem("photos") as HTMLInputElement | null;
+        const files = Array.from(fileInput?.files || []).slice(0, 3);
+        setSelectedPhotos(files);
+
         const formData = new FormData(event.currentTarget);
         await onSubmit(formData);
       }}
-      className="card"
-      style={{ display: "grid", gap: 16 }}
+      className="create-form panel"
     >
-      <div className="field">
-        <label htmlFor="childName">孩子名字</label>
-        <input id="childName" name="childName" required placeholder="小满" />
-      </div>
-      <div className="field">
-        <label htmlFor="childAge">年龄（可选）</label>
-        <input id="childAge" name="childAge" placeholder="5 岁" />
-      </div>
-      <div className="field">
-        <label htmlFor="animal">喜欢的动物</label>
-        <input id="animal" name="animal" required placeholder="小兔子" />
-      </div>
-      <div className="field">
-        <label htmlFor="theme">故事主题</label>
-        <input id="theme" name="theme" required placeholder="森林冒险" />
-      </div>
-      <div className="field">
-        <label htmlFor="purpose">用途</label>
-        <input id="purpose" name="purpose" placeholder="睡前故事 / 生日礼物" />
-      </div>
-      <div className="field">
-        <label htmlFor="photos">上传孩子照片（1~3 张）</label>
+      <div className="upload-zone">
+        <div className="upload-cloud">☁</div>
+        <p className="upload-title">点击上传或拖拽照片到这里</p>
+        <p className="upload-subtitle">支持 JPG / PNG，建议 1~3 张清晰照片</p>
+
+        <div className="upload-mini-list">
+          {selectedPhotos.length > 0 ? (
+            selectedPhotos.map((file) => (
+              <span key={`${file.name}-${file.lastModified}`} className="upload-mini-item">
+                {file.name.slice(0, 10)}
+              </span>
+            ))
+          ) : (
+            <>
+              <span className="upload-mini-placeholder" />
+              <span className="upload-mini-placeholder" />
+              <span className="upload-mini-placeholder" />
+            </>
+          )}
+        </div>
+
+        <label htmlFor="photos" className="upload-choose-btn">
+          从本地相册选择
+        </label>
         <input
           id="photos"
           name="photos"
@@ -99,12 +105,38 @@ export const CreateBookForm = () => {
           accept="image/*"
           multiple
           required
+          className="upload-input"
         />
       </div>
-      {error ? (
-        <p className="error-text">{error}</p>
-      ) : null}
-      <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
+
+      <div className="create-fields">
+        <div className="field">
+          <label htmlFor="childName">孩子名字</label>
+          <input id="childName" name="childName" required placeholder="小满" />
+        </div>
+        <div className="field two-col">
+          <div className="field">
+            <label htmlFor="childAge">年龄（可选）</label>
+            <input id="childAge" name="childAge" placeholder="5 岁" />
+          </div>
+          <div className="field">
+            <label htmlFor="animal">喜欢的动物</label>
+            <input id="animal" name="animal" required placeholder="小狐狸" />
+          </div>
+        </div>
+        <div className="field">
+          <label htmlFor="theme">故事主题</label>
+          <input id="theme" name="theme" required placeholder="森林冒险、星空探索..." />
+        </div>
+        <div className="field">
+          <label htmlFor="purpose">用途</label>
+          <input id="purpose" name="purpose" placeholder="睡前故事 / 生日礼物" />
+        </div>
+      </div>
+
+      <p className="muted-text create-note">照片仅用于生成本次绘本，不会公开或用于其他用途。</p>
+      {error ? <p className="error-text">{error}</p> : null}
+      <button type="submit" className="btn btn-primary create-submit" disabled={isSubmitting}>
         {isSubmitting ? "正在创建..." : "开始创作专属绘本"}
       </button>
     </form>

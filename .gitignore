@@ -8,3 +8,5 @@ apps/web/.data
 apps/web/public/generated
 apps/web/public/uploads
 *.tsbuildinfo
+.vercel
+.env*
