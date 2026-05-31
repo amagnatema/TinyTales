@@ -1,0 +1,10 @@
+.next
+node_modules
+.env.local
+dist
+coverage
+*.log
+apps/web/.data
+apps/web/public/generated
+apps/web/public/uploads
+*.tsbuildinfo

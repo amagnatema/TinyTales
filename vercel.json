@@ -1,0 +1,6 @@
+{
+  "framework": "nextjs",
+  "installCommand": "yarn install --frozen-lockfile",
+  "buildCommand": "yarn workspace @tinytales/web build",
+  "devCommand": "yarn workspace @tinytales/web dev"
+}
